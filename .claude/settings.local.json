@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(composer:*)",
+      "Bash(php artisan:*)",
+      "Bash(chmod:*)",
+      "Bash(dir:*)",
+      "Bash(php:*)",
+      "Bash(find:*)",
+      "Bash(npm run build)",
+      "Bash(git restore README.md app/Providers/Filament/AdminPanelProvider.php vite.config.js app/Http/Controllers/Api/PostDisasterAssessmentController.php)",
+      "Bash(git restore app/Filament/Resources/PostDisasterReportResource/RelationManagers/DamageDetailsRelationManager.php)",
+      "Bash(npm install)",
+      "Bash(npm install -D tailwindcss postcss autoprefixer @tailwindcss/forms @tailwindcss/typography)",
+      "Bash(npm install -D @tailwindcss/postcss)",
+      "Bash(npm uninstall tailwindcss @tailwindcss/postcss)",
+      "Bash(npm install -D tailwindcss@^3 postcss autoprefixer @tailwindcss/forms @tailwindcss/typography)",
+      "Bash(cat:*)",
+      "Bash(npm uninstall:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(pandoc:*)",
+      "Bash(winget:*)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/Pandoc\")",
+      "Bash(\"/c/Program Files/Pandoc/pandoc.exe\" --version)",
+      "Bash(cmd.exe /c \"where pandoc\")",
+      "Bash(cmd.exe /c \"refreshenv && pandoc --version\")",
+      "Bash(powershell.exe -Command \"& {$env:Path = [System.Environment]::GetEnvironmentVariable(''Path'',''Machine'') + '';'' + [System.Environment]::GetEnvironmentVariable(''Path'',''User''); pandoc --version}\")",
+      "Bash(powershell.exe -Command \"$env:Path = [System.Environment]::GetEnvironmentVariable(''Path'',''Machine'') + '';'' + [System.Environment]::GetEnvironmentVariable(''Path'',''User''); pandoc --version\")",
+      "Bash(\"/c/Program Files/Pandoc/pandoc\" --version)",
+      "Bash(\"/c/Program Files (x86)/Pandoc/pandoc\" --version)",
+      "Bash(cmd.exe:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

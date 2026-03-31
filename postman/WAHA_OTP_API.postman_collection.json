@@ -1,0 +1,266 @@
+{
+	"info": {
+		"_postman_id": "waha-otp-collection-001",
+		"name": "BPBD - WAHA OTP API",
+		"description": "Collection for testing WhatsApp OTP verification via WAHA (WhatsApp HTTP API).\n\nBefore using:\n1. Setup WAHA server (see WAHA_SETUP.md)\n2. Configure environment variables in Laravel .env\n3. Run migrations: php artisan migrate\n4. Start Laravel server: php artisan serve\n\nEnvironment Variables Required:\n- base_url: Your Laravel API base URL (e.g., http://localhost:8000/api)\n- token: Bearer token after login (set automatically by login request)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. OTP - Send OTP (Auto Mode)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"628123456789\",\n    \"mode\": \"auto\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/otp/send",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"otp",
+						"send"
+					]
+				},
+				"description": "Send OTP via WhatsApp (WAHA).\n\nMode options:\n- auto: Try dynamic OTP via WAHA, fallback to static if offline\n- dynamic: Force dynamic OTP (fails if WAHA offline)\n- static: Force static OTP\n\nPhone format: E.164 without + (e.g., 628123456789 for Indonesian number)\n\nExpected Response (Success):\n```json\n{\n    \"success\": true,\n    \"message\": \"OTP sent successfully via WhatsApp\",\n    \"used_static\": false,\n    \"expires_at\": \"2025-11-04 09:42:00\",\n    \"waha_online\": true\n}\n```\n\nExpected Response (WAHA Offline):\n```json\n{\n    \"success\": true,\n    \"message\": \"OTP sent using static fallback (WAHA offline)\",\n    \"used_static\": true,\n    \"expires_at\": \"2025-11-04 09:42:00\",\n    \"waha_online\": false\n}\n```"
+			},
+			"response": []
+		},
+		{
+			"name": "2. OTP - Verify OTP",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"628123456789\",\n    \"otp\": \"1234\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/otp/verify",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"otp",
+						"verify"
+					]
+				},
+				"description": "Verify OTP for phone number.\n\nPhone format: E.164 without + (e.g., 628123456789)\nOTP: 4-digit code received via WhatsApp\n\nExpected Response (Success):\n```json\n{\n    \"success\": true,\n    \"message\": \"Phone verified successfully\",\n    \"verified\": true,\n    \"used_static\": false\n}\n```\n\nExpected Response (Invalid OTP):\n```json\n{\n    \"success\": false,\n    \"message\": \"Invalid or expired OTP\",\n    \"verified\": false,\n    \"attempts_remaining\": 4\n}\n```\n\nNote: Maximum 5 attempts allowed before requiring new OTP."
+			},
+			"response": []
+		},
+		{
+			"name": "3. OTP - Check WhatsApp Number",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/otp/check-number?phone=628123456789",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"otp",
+						"check-number"
+					],
+					"query": [
+						{
+							"key": "phone",
+							"value": "628123456789",
+							"description": "Phone number in E.164 format without +"
+						}
+					]
+				},
+				"description": "Check if a phone number is registered on WhatsApp via WAHA.\n\nPhone format: E.164 without + (e.g., 628123456789)\n\nExpected Response (Registered):\n```json\n{\n    \"success\": true,\n    \"data\": {\n        \"numberExists\": true,\n        \"chatId\": \"628123456789@c.us\"\n    }\n}\n```\n\nExpected Response (Not Registered):\n```json\n{\n    \"success\": true,\n    \"data\": {\n        \"numberExists\": false\n    }\n}\n```\n\nNote: Requires WAHA to be online."
+			},
+			"response": []
+		},
+		{
+			"name": "4. OTP - Set Static OTP (Admin Only)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"628123456789\",\n    \"static_otp\": \"9876\",\n    \"use_static_when_offline\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/otp/set-static",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"otp",
+						"set-static"
+					]
+				},
+				"description": "Configure static OTP for a phone number (Admin only).\n\nRequires: Bearer token from authenticated admin user\n\nParameters:\n- phone: Phone number in E.164 format without +\n- static_otp: 4-digit static OTP code\n- use_static_when_offline: Enable/disable static OTP fallback\n\nExpected Response:\n```json\n{\n    \"success\": true,\n    \"message\": \"Static OTP configured successfully\",\n    \"data\": {\n        \"phone\": \"628123456789\",\n        \"use_static_when_offline\": true\n    }\n}\n```\n\nNote: You need to login first and set the {{token}} variable."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Auth - Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Auto-save token to environment",
+							"if (pm.response.code === 200) {",
+							"    var jsonData = pm.response.json();",
+							"    if (jsonData.access_token) {",
+							"        pm.environment.set(\"token\", jsonData.access_token);",
+							"        console.log(\"Token saved to environment\");",
+							"    }",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"password\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"login"
+					]
+				},
+				"description": "Login to get bearer token.\n\nThe token will be automatically saved to {{token}} environment variable."
+			},
+			"response": []
+		},
+		{
+			"name": "6. Test Scenario - WAHA Offline Simulation",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"628123456789\",\n    \"mode\": \"auto\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/otp/send",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"otp",
+						"send"
+					]
+				},
+				"description": "Test scenario: Simulate WAHA offline behavior.\n\n**Steps to test:**\n1. Start WAHA server normally\n2. Send OTP request (should work with dynamic OTP)\n3. Stop WAHA server: `docker stop <container_id>`\n4. Send OTP request again (should fallback to static OTP)\n5. Verify with static OTP (default: 9876)\n6. Restart WAHA server: `docker start <container_id>`\n\n**Expected behavior when WAHA offline:**\n```json\n{\n    \"success\": true,\n    \"message\": \"OTP sent using static fallback (WAHA offline)\",\n    \"used_static\": true,\n    \"expires_at\": \"2025-11-04 09:42:00\",\n    \"waha_online\": false\n}\n```\n\n**To verify static OTP:**\nUse OTP \"9876\" (or whatever is set in STATIC_OTP_DEFAULT env) in the verify endpoint."
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
